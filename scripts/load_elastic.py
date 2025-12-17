@@ -60,6 +60,9 @@ def doc_generator():
             "dense": row.get("dense_embedding"),
             "sparse": {
                 str(idx): val for idx, val in zip(row.get("sparse_indices"), row.get("sparse_values"))
+            },
+            "_source": {
+                "image_url": row.get("image_url"),
             }
         }
 

@@ -54,6 +54,7 @@ def generate_points_in_batches(
                     "section_name": row.get("section_name"),
                     "garment_group_name": row.get("garment_group_name"),
                     "detail_desc": row.get("detail_desc"),
+                    "image_url": row.get("image_url"),
                 }
             )
             for idx, row in enumerate(batch.iter_rows(named=True), start=i)
