@@ -1,11 +1,15 @@
+import os
+
 import polars as pl
 
 from qdrant_client import QdrantClient, models
 from tqdm import tqdm
 
-QDRANT_HOST = "localhost"
-QDRANT_API_KEY = "your_api_key_here"
+QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "your_api_key_here")
 BATCH_SIZE = 500
+
+df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products/hm_ecommerce_products_enriched.parquet')
 
 client = QdrantClient(url=f"http://{QDRANT_HOST}:6333", api_key=QDRANT_API_KEY)
 
@@ -21,8 +25,6 @@ if not client.collection_exists("products"):
         },  # size and distance are model dependent
         sparse_vectors_config={"sparse": models.SparseVectorParams()},
     )
-
-df = pl.read_parquet("../hm_ecommerce_products_enriched.parquet")
 
 dense_embeddings = df['dense_embedding'].to_list()
 sparse_indices = df['sparse_indices'].to_list()
@@ -43,7 +45,16 @@ def generate_points_in_batches(
                         values=sparse_values[idx]
                     )
                 },
-                payload=row
+                payload={
+                    "product_code": row.get("product_code"),
+                    "prod_name": row.get("prod_name"),
+                    "product_group_name": row.get("product_group_name"),
+                    "colour_group_name": row.get("colour_group_name"),
+                    "department_name": row.get("department_name"),
+                    "section_name": row.get("section_name"),
+                    "garment_group_name": row.get("garment_group_name"),
+                    "detail_desc": row.get("detail_desc"),
+                }
             )
             for idx, row in enumerate(batch.iter_rows(named=True), start=i)
         ]
