@@ -1,0 +1,2 @@
+# Elastic/OpenSearch and Qdrant Ecommerce Demo
+This repository contains a demo project that showcases how one can offload their dense vector search to Qdrant while using Elastic/OpenSearch for traditional keyword-based search. This setup is particularly useful for ecommerce applications where both types of search are essential for a comprehensive user experience.
