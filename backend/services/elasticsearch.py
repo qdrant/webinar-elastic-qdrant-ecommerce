@@ -3,9 +3,10 @@ from typing import List, Dict, Any
 from elasticsearch import Elasticsearch
 
 from config.settings import settings
+from .base import BaseSearchService
 
 
-class ElasticsearchService:
+class ElasticsearchService(BaseSearchService):
     """
     Service for interacting with Elasticsearch.
     """

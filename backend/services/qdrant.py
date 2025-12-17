@@ -3,9 +3,10 @@ from typing import List, Dict, Any
 from qdrant_client import QdrantClient, models
 
 from config.settings import settings
+from .base import BaseSearchService
 
 
-class QdrantService:
+class QdrantService(BaseSearchService):
     """
     Service for interacting with Qdrant.
     """
