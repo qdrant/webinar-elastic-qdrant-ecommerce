@@ -50,10 +50,12 @@ async def health_check():
     Health check endpoint to verify Elasticsearch connectivity.
     """
     try:
-        is_healthy = es_service.health_check()
-        if is_healthy:
-            return {"status": "healthy", "elasticsearch": "connected"}
+        es_is_healthy = es_service.health_check()
+        qdrant_is_healthy = es_service.health_check()
+        if es_is_healthy and qdrant_is_healthy:
+            return {"status": "healthy"}
         else:
-            return {"status": "unhealthy", "elasticsearch": "disconnected"}
+            raise HTTPException(status_code=503, detail="One or more services are unhealthy")
     except Exception as e:
-        return {"status": "unhealthy", "elasticsearch": str(e)}
+        raise HTTPException(status_code=500, detail=f"Health check failed: {str(e)}")
+        
