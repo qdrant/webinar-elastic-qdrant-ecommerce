@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     es_index: str = "products"
 
     # Qdrant configuration
-    qdrant_host: str = os.getenv("QDRANT_HOST", "localhost")
-    qdrant_api_key: str = os.getenv("QDRANT_API_KEY", "your_api_key_here")
+    qdrant_host: str = os.getenv("QDRANT_HOST", "http://localhost:6333")
+    qdrant_api_key: str = os.getenv("QDRANT_API_KEY", None)
     qdrant_collection: str = "products"
 
     # embedding models

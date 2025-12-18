@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes import search_router
+from routes import search_router, health_router
 from config.settings import settings
 
 app = FastAPI(
@@ -20,7 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(search_router)
-
+app.include_router(health_router)
 
 if __name__ == "__main__":
     import uvicorn

@@ -8,10 +8,10 @@ class BaseSearchService(ABC):
     """
 
     @abstractmethod
-    def hybrid_search(
+    def search(
         self,
-        dense_vector: List[float],
-        sparse_vector: Dict[str, float],
+        dense_vector: List[float] = None,
+        sparse_vector: Dict[str, float] = None,
         top_k: int = 10
     ) -> Dict[str, Any]:
         """

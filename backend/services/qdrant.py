@@ -13,42 +13,31 @@ class QdrantService(BaseSearchService):
 
     def __init__(self):
         self.client = QdrantClient(
-            url=f"http://{settings.qdrant_host}:6333",
+            url=settings.qdrant_host,
             api_key=settings.qdrant_api_key
         )
 
-    def hybrid_search(
+    def search(
         self,
-        dense_vector: List[float],
-        sparse_vector: Dict[str, float],
+        dense_vector: List[float] = None,
+        sparse_vector: Dict[str, float] = None,
         top_k: int = 10
     ) -> Dict[str, Any]:
         """
-        Perform hybrid search combining dense and sparse vectors using RRF.
+        Perform semantic search using Qdrant.
         """
-        sparse_indices = [int(idx) for idx in sparse_vector.keys()]
-        sparse_values = list(sparse_vector.values())
+        if sparse_vector is not None:
+            raise NotImplementedError("Sparse vector search is not yet implemented for Qdrant.")
+
+        if dense_vector is None:
+            raise ValueError("Dense vector must be provided for Qdrant search.")
 
         results = self.client.query_points(
             collection_name=settings.qdrant_collection,
-            prefetch=[
-                models.Prefetch(
-                    query=dense_vector,
-                    using="dense",
-                    limit=top_k * 2
-                ),
-                models.Prefetch(
-                    query=models.SparseVector(
-                        indices=sparse_indices,
-                        values=sparse_values
-                    ),
-                    using="sparse",
-                    limit=top_k * 2
-                )
-            ],
-            query=models.FusionQuery(fusion=models.Fusion.RRF),
+            query=dense_vector,
             limit=top_k,
-            with_payload=True
+            with_payload=True,
+            using="dense"
         )
 
         # format results to match Elasticsearch response structure
