@@ -79,5 +79,5 @@ Search products using hybrid search (dense + sparse embeddings).
 
 ### Example curl query
 ```bash
-curl -X POST "http://localhost:8000/search" -H "Content-Type: application/json" -d '{"query": "red dress", "top_k": 10}' | jq
+curl -X POST "http://localhost:8000/search" -H "Content-Type: application/json" -d '{"query": "red dress", "top_k": 10}'
 ```

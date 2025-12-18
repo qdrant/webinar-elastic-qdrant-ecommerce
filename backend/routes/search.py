@@ -40,7 +40,9 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
             garment_group_name=result['_source'].get('garment_group_name'),
             detail_desc=result['_source'].get('detail_desc')
         ) for result in results]
-        return SearchResponse(results=results_mapped)
+
+        return SearchResponse(results=results_mapped, total=len(results_mapped))
+    
     elif search_type == "joint":
         es_results = es_service.search(
             sparse_vector=sparse_embedding,
@@ -71,7 +73,7 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
             garment_group_name=result['_source'].get('garment_group_name'),
             detail_desc=result['_source'].get('detail_desc')
         ) for result in results_ordered]
-        
-        return SearchResponse(results=results_mapped)
+
+        return SearchResponse(results=results_mapped, total=len(results_mapped))
     else:
         raise HTTPException(status_code=400, detail=f"Invalid search type: {search_type}. Possible values are: 'elasticsearch', 'joint'")
