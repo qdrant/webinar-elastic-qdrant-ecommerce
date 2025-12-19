@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # search configuration
     knn_candidates: int = 100
     dense_boost: float = 0.5
-    sparse_boost: float = 0.5
+    keyword_boost: float = 0.5  # Boost for traditional keyword search
 
     # api configuration
     api_host: str = "0.0.0.0"

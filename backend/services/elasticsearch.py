@@ -26,28 +26,28 @@ class ElasticsearchService(BaseSearchService):
 
     def search(
         self,
+        query_text: str = None,
         dense_vector: List[float] = None,
-        sparse_vector: Dict[str, float] = None,
         top_k: int = 10
     ) -> Dict[str, Any]:
         """
-        Perform hybrid search combining dense and sparse vectors.
+        Perform hybrid search combining dense vectors and traditional keyword search.
 
         Args:
+            query_text: Text query for traditional keyword search
             dense_vector: Dense embedding vector for semantic search
-            sparse_vector: Sparse embedding for keyword-based search
             top_k: Number of results to return
 
         Returns:
             Elasticsearch response with hits
 
         Raises:
-            ValueError: If neither dense nor sparse vector is provided
+            ValueError: If neither query_text nor dense_vector is provided
             RequestError: If the query is malformed
             ESConnectionError: If cannot connect to Elasticsearch
         """
-        if dense_vector is None and sparse_vector is None:
-            raise ValueError("At least one of dense_vector or sparse_vector must be provided!")
+        if query_text is None and dense_vector is None:
+            raise ValueError("At least one of query_text or dense_vector must be provided!")
 
         try:
             source_fields = [
@@ -61,15 +61,15 @@ class ElasticsearchService(BaseSearchService):
                 "detail_desc"
             ]
 
-            # build search parameters based on what vectors are provided
+            # build search parameters based on what is provided
             search_params = {
                 "index": settings.es_index,
                 "size": top_k,
                 "source": source_fields
             }
 
-            # handle hybrid search (both dense and sparse)
-            if dense_vector is not None and sparse_vector is not None:
+            # handle hybrid search (both dense vector and keyword search)
+            if dense_vector is not None and query_text is not None:
                 search_params["knn"] = {
                     "field": "dense",
                     "query_vector": dense_vector,
@@ -78,10 +78,19 @@ class ElasticsearchService(BaseSearchService):
                     "boost": settings.dense_boost
                 }
                 search_params["query"] = {
-                    "sparse_vector": {
-                        "field": "sparse",
-                        "query_vector": sparse_vector,
-                        "boost": settings.sparse_boost
+                    "multi_match": {
+                        "query": query_text,
+                        "fields": [
+                            "prod_name^3",
+                            "detail_desc^2",
+                            "product_group_name",
+                            "department_name",
+                            "section_name",
+                            "garment_group_name",
+                            "colour_group_name"
+                        ],
+                        "type": "best_fields",
+                        "boost": settings.keyword_boost
                     }
                 }
             # dense vector only
@@ -93,13 +102,21 @@ class ElasticsearchService(BaseSearchService):
                     "num_candidates": settings.knn_candidates,
                     "boost": settings.dense_boost
                 }
-            # sparse vector only
+            # keyword search only
             else:
                 search_params["query"] = {
-                    "sparse_vector": {
-                        "field": "sparse",
-                        "query_vector": sparse_vector,
-                        "boost": settings.sparse_boost
+                    "multi_match": {
+                        "query": query_text,
+                        "fields": [
+                            "prod_name^3",
+                            "detail_desc^2",
+                            "product_group_name",
+                            "department_name",
+                            "section_name",
+                            "garment_group_name",
+                            "colour_group_name"
+                        ],
+                        "type": "best_fields"
                     }
                 }
 

@@ -15,22 +15,22 @@ SEARCH_TYPES = Literal["elasticsearch", "joint"]
 @router.post("/search", response_model=SearchResponse)
 async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsearch"):
     """
-    Search endpoint that embeds the query and searches Elasticsearch using hybrid search.
+    Search endpoint that performs hybrid search using Elasticsearch.
 
     - **query**: The search query text
     - **top_k**: Number of results to return (1-100)
-    - **search_type**: Type of search to perform ('elasticsearch' for hybrid or 'joint' for ES+Qdrant)
+    - **search_type**: Type of search to perform ('elasticsearch' for hybrid ES search or 'joint' for ES+Qdrant)
     """
     try:
-        dense_embedding, sparse_embedding = embedding_service.get_embeddings(request.query)
+        dense_embedding, _ = embedding_service.get_embeddings(request.query)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate embeddings: {str(e)}")
 
     if search_type == "elasticsearch":
         try:
             results = es_service.search(
+                query_text=request.query,
                 dense_vector=dense_embedding,
-                sparse_vector=sparse_embedding,
                 top_k=request.top_k
             )
             results = results['hits']['hits']
@@ -58,7 +58,7 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
     elif search_type == "joint":
         try:
             es_results = es_service.search(
-                sparse_vector=sparse_embedding,
+                query_text=request.query,
                 top_k=request.top_k
             )
             qdrant_results = qdrant_service.search(

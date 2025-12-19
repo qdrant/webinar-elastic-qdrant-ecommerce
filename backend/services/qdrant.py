@@ -19,16 +19,14 @@ class QdrantService(BaseSearchService):
 
     def search(
         self,
+        query_text: str = None,
         dense_vector: List[float] = None,
-        sparse_vector: Dict[str, float] = None,
         top_k: int = 10
     ) -> Dict[str, Any]:
         """
         Perform semantic search using Qdrant.
+        Note: query_text is ignored as Qdrant only performs dense vector search.
         """
-        if sparse_vector is not None:
-            raise NotImplementedError("Sparse vector search is not yet implemented for Qdrant.")
-
         if dense_vector is None:
             raise ValueError("Dense vector must be provided for Qdrant search.")
 
