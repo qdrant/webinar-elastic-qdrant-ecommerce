@@ -19,61 +19,101 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
 
     - **query**: The search query text
     - **top_k**: Number of results to return (1-100)
+    - **search_type**: Type of search to perform ('elasticsearch' for hybrid or 'joint' for ES+Qdrant)
     """
-    dense_embedding, sparse_embedding = embedding_service.get_embeddings(request.query)
+    try:
+        dense_embedding, sparse_embedding = embedding_service.get_embeddings(request.query)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to generate embeddings: {str(e)}")
+
     if search_type == "elasticsearch":
-        results = es_service.search(
-            dense_vector=dense_embedding,
-            sparse_vector=sparse_embedding,
-            top_k=request.top_k
-        )
-        results = results['hits']['hits']
-        results_mapped = [SearchResult(
-            id=result['_id'],
-            score=result['_score'],
-            product_code=result['_source'].get('product_code'),
-            prod_name=result['_source'].get('prod_name'),
-            product_group_name=result['_source'].get('product_group_name'),
-            colour_group_name=result['_source'].get('colour_group_name'),
-            department_name=result['_source'].get('department_name'),
-            section_name=result['_source'].get('section_name'),
-            garment_group_name=result['_source'].get('garment_group_name'),
-            detail_desc=result['_source'].get('detail_desc')
-        ) for result in results]
+        try:
+            results = es_service.search(
+                dense_vector=dense_embedding,
+                sparse_vector=sparse_embedding,
+                top_k=request.top_k
+            )
+            results = results['hits']['hits']
+            results_mapped = [SearchResult(
+                id=result['_id'],
+                score=result['_score'],
+                product_code=result['_source'].get('product_code'),
+                prod_name=result['_source'].get('prod_name'),
+                product_group_name=result['_source'].get('product_group_name'),
+                colour_group_name=result['_source'].get('colour_group_name'),
+                department_name=result['_source'].get('department_name'),
+                section_name=result['_source'].get('section_name'),
+                garment_group_name=result['_source'].get('garment_group_name'),
+                detail_desc=result['_source'].get('detail_desc')
+            ) for result in results]
 
-        return SearchResponse(results=results_mapped, total=len(results_mapped))
-    
+            return SearchResponse(results=results_mapped, total=len(results_mapped))
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except ConnectionError as e:
+            raise HTTPException(status_code=503, detail=str(e))
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Search failed: {str(e)}")
+
     elif search_type == "joint":
-        es_results = es_service.search(
-            sparse_vector=sparse_embedding,
-            top_k=request.top_k
-        )
-        qdrant_results = qdrant_service.search(
-            dense_vector=dense_embedding,
-            top_k=request.top_k
-        )
-        es_article_ids = [result['_source']['product_code'] for result in es_results['hits']['hits']]
-        qdrant_article_ids = [result['_source']['product_code'] for result in qdrant_results['hits']['hits']]
-        article_id_order = reciprocal_rank_fusion([es_article_ids, qdrant_article_ids])
+        try:
+            es_results = es_service.search(
+                sparse_vector=sparse_embedding,
+                top_k=request.top_k
+            )
+            qdrant_results = qdrant_service.search(
+                dense_vector=dense_embedding,
+                top_k=request.top_k
+            )
 
-        results_ordered = sorted(
-            es_results['hits']['hits'] + qdrant_results['hits']['hits'],
-            key=lambda x: article_id_order.index(x['_source']['product_code']) if x['_source']['product_code'] in article_id_order else len(article_id_order)
-        )
+            # extract article IDs for RRF
+            es_article_ids = [result['_source']['product_code'] for result in es_results['hits']['hits']]
+            qdrant_article_ids = [result['_source']['product_code'] for result in qdrant_results['hits']['hits']]
+            article_id_order = reciprocal_rank_fusion([es_article_ids, qdrant_article_ids])
 
-        results_mapped = [SearchResult(
-            id=result['_id'],
-            score=result['_score'],
-            product_code=result['_source'].get('product_code'),
-            prod_name=result['_source'].get('prod_name'),
-            product_group_name=result['_source'].get('product_group_name'),
-            colour_group_name=result['_source'].get('colour_group_name'),
-            department_name=result['_source'].get('department_name'),
-            section_name=result['_source'].get('section_name'),
-            garment_group_name=result['_source'].get('garment_group_name'),
-            detail_desc=result['_source'].get('detail_desc')
-        ) for result in results_ordered]
+            # create a dict to deduplicate results and map product_code to result
+            # if a product appears in both sources, prefer the ES result
+            results_by_product_code = {}
+            for result in qdrant_results['hits']['hits']:
+                product_code = result['_source']['product_code']
+                if product_code:
+                    results_by_product_code[product_code] = result
 
-        return SearchResponse(results=results_mapped, total=len(results_mapped))
+            for result in es_results['hits']['hits']:
+                product_code = result['_source']['product_code']
+                if product_code:
+                    results_by_product_code[product_code] = result
+
+            rank_map = {product_code: idx for idx, product_code in enumerate(article_id_order)}
+
+            # sort deduplicated results by RRF rank
+            results_ordered = sorted(
+                results_by_product_code.values(),
+                key=lambda x: rank_map.get(x['_source']['product_code'], len(article_id_order))
+            )
+
+            # limit to top_k results
+            results_ordered = results_ordered[:request.top_k]
+
+            results_mapped = [SearchResult(
+                id=result['_id'],
+                score=result['_score'],
+                product_code=result['_source'].get('product_code'),
+                prod_name=result['_source'].get('prod_name'),
+                product_group_name=result['_source'].get('product_group_name'),
+                colour_group_name=result['_source'].get('colour_group_name'),
+                department_name=result['_source'].get('department_name'),
+                section_name=result['_source'].get('section_name'),
+                garment_group_name=result['_source'].get('garment_group_name'),
+                detail_desc=result['_source'].get('detail_desc')
+            ) for result in results_ordered]
+
+            return SearchResponse(results=results_mapped, total=len(results_mapped))
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        except ConnectionError as e:
+            raise HTTPException(status_code=503, detail=str(e))
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Joint search failed: {str(e)}")
     else:
         raise HTTPException(status_code=400, detail=f"Invalid search type: {search_type}. Possible values are: 'elasticsearch', 'joint'")

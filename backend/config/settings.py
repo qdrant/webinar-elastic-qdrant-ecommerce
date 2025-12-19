@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     es_host: str = os.getenv("ES_HOST", "http://localhost:9200")
     es_api_key: str = os.getenv("ES_API_KEY", "your_api_key_here")
     es_index: str = "products"
+    es_timeout: int = 30
+    es_max_retries: int = 3
 
     # Qdrant configuration
     qdrant_host: str = os.getenv("QDRANT_HOST", "http://localhost:6333")
