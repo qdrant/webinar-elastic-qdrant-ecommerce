@@ -58,7 +58,8 @@ class ElasticsearchService(BaseSearchService):
                 "department_name",
                 "section_name",
                 "garment_group_name",
-                "detail_desc"
+                "detail_desc",
+                "image_url"
             ]
 
             # build search parameters based on what is provided
@@ -81,13 +82,7 @@ class ElasticsearchService(BaseSearchService):
                     "multi_match": {
                         "query": query_text,
                         "fields": [
-                            "prod_name^3",
-                            "detail_desc^2",
-                            "product_group_name",
-                            "department_name",
-                            "section_name",
-                            "garment_group_name",
-                            "colour_group_name"
+                            "detail_desc",
                         ],
                         "type": "best_fields",
                         "boost": settings.keyword_boost
@@ -108,13 +103,7 @@ class ElasticsearchService(BaseSearchService):
                     "multi_match": {
                         "query": query_text,
                         "fields": [
-                            "prod_name^3",
-                            "detail_desc^2",
-                            "product_group_name",
-                            "department_name",
-                            "section_name",
-                            "garment_group_name",
-                            "colour_group_name"
+                            "detail_desc",
                         ],
                         "type": "best_fields"
                     }

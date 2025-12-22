@@ -131,59 +131,76 @@ export default function Home() {
                   key={result.id}
                   className="p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:shadow-lg transition-shadow"
                 >
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
-                      {result.prod_name || "Unnamed Product"}
-                    </h3>
-                    <span className="text-sm text-zinc-500 dark:text-zinc-400 font-mono">
-                      Score: {result.score.toFixed(3)}
-                    </span>
-                  </div>
+                  <div className="flex gap-6">
+                    {result.image_url && (
+                      <div className="flex-shrink-0">
+                        <img
+                          src={result.image_url}
+                          alt={result.prod_name || "Product image"}
+                          className="w-32 h-32 object-cover rounded-lg border border-zinc-200 dark:border-zinc-700"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      </div>
+                    )}
 
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                    {result.product_code && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Code:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.product_code}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+                          {result.prod_name || "Unnamed Product"}
+                        </h3>
+                        <span className="text-sm text-zinc-500 dark:text-zinc-400 font-mono ml-4 flex-shrink-0">
+                          Score: {result.score.toFixed(3)}
+                        </span>
                       </div>
-                    )}
-                    {result.product_group_name && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Group:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.product_group_name}</span>
-                      </div>
-                    )}
-                    {result.colour_group_name && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Color:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.colour_group_name}</span>
-                      </div>
-                    )}
-                    {result.department_name && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Department:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.department_name}</span>
-                      </div>
-                    )}
-                    {result.section_name && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Section:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.section_name}</span>
-                      </div>
-                    )}
-                    {result.garment_group_name && (
-                      <div>
-                        <span className="text-zinc-500 dark:text-zinc-400">Garment:</span>{" "}
-                        <span className="text-zinc-900 dark:text-zinc-50">{result.garment_group_name}</span>
-                      </div>
-                    )}
-                  </div>
 
-                  {result.detail_desc && (
-                    <p className="mt-3 text-zinc-600 dark:text-zinc-400 text-sm">
-                      {result.detail_desc}
-                    </p>
-                  )}
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        {result.product_code && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Code:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.product_code}</span>
+                          </div>
+                        )}
+                        {result.product_group_name && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Group:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.product_group_name}</span>
+                          </div>
+                        )}
+                        {result.colour_group_name && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Color:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.colour_group_name}</span>
+                          </div>
+                        )}
+                        {result.department_name && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Department:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.department_name}</span>
+                          </div>
+                        )}
+                        {result.section_name && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Section:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.section_name}</span>
+                          </div>
+                        )}
+                        {result.garment_group_name && (
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Garment:</span>{" "}
+                            <span className="text-zinc-900 dark:text-zinc-50">{result.garment_group_name}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {result.detail_desc && (
+                        <p className="mt-3 text-zinc-600 dark:text-zinc-400 text-sm">
+                          {result.detail_desc}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

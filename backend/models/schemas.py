@@ -18,6 +18,7 @@ class SearchResult(BaseModel):
     section_name: str | None = None
     garment_group_name: str | None = None
     detail_desc: str | None = None
+    image_url: str | None = None
 
 
 class SearchResponse(BaseModel):

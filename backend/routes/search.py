@@ -44,7 +44,8 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
                 department_name=result['_source'].get('department_name'),
                 section_name=result['_source'].get('section_name'),
                 garment_group_name=result['_source'].get('garment_group_name'),
-                detail_desc=result['_source'].get('detail_desc')
+                detail_desc=result['_source'].get('detail_desc'),
+                image_url=result['_source'].get('image_url')
             ) for result in results]
 
             return SearchResponse(results=results_mapped, total=len(results_mapped))
@@ -105,7 +106,8 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
                 department_name=result['_source'].get('department_name'),
                 section_name=result['_source'].get('section_name'),
                 garment_group_name=result['_source'].get('garment_group_name'),
-                detail_desc=result['_source'].get('detail_desc')
+                detail_desc=result['_source'].get('detail_desc'),
+                image_url=result['_source'].get('image_url')
             ) for result in results_ordered]
 
             return SearchResponse(results=results_mapped, total=len(results_mapped))

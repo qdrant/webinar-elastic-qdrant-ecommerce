@@ -13,13 +13,14 @@ ES_HOST = os.getenv("ES_HOST", "http://localhost:9200")
 INDEX_SCHEMA_ES = {
     "mappings": {
         "properties": {
-            "product_code": {"type": "keyword"},
-            "prod_name": {"type": "text"},
-            "product_group_name": {"type": "keyword"},
-            "colour_group_name": {"type": "keyword"},
-            "department_name": {"type": "keyword"},
-            "section_name": {"type": "keyword"},
-            "garment_group_name": {"type": "keyword"},
+            "product_code": {"type": "keyword", "index": False},
+            "prod_name": {"type": "text", "index": False},
+            "product_group_name": {"type": "keyword", "index": False},
+            "colour_group_name": {"type": "keyword", "index": False},
+            "department_name": {"type": "keyword", "index": False},
+            "section_name": {"type": "keyword", "index": False},
+            "garment_group_name": {"type": "keyword", "index": False},
+            "image_url": {"type": "keyword", "index": False},
             "detail_desc": {"type": "text"},
             # dense embedding storage
             "dense": {
@@ -32,14 +33,10 @@ INDEX_SCHEMA_ES = {
                     "type": "hnsw"
                 },
                 "similarity": "cosine"
-            },
-            # sparse embedding storage
-            "sparse": {
-                "type": "sparse_vector",
             }
         }
     }
-}
+}   
 
 esclient = Elasticsearch(ES_HOST, api_key=ES_API_KEY)
 esclient.indices.create(index="products", body=INDEX_SCHEMA_ES, ignore=400)
@@ -58,12 +55,7 @@ def doc_generator():
             "garment_group_name": row.get("garment_group_name"),
             "detail_desc": row.get("detail_desc"),
             "dense": row.get("dense_embedding"),
-            "sparse": {
-                str(idx): val for idx, val in zip(row.get("sparse_indices"), row.get("sparse_values"))
-            },
-            "_source": {
-                "image_url": row.get("image_url"),
-            }
+            "image_url": row.get("image_url"),
         }
 
 success, failed = bulk(
