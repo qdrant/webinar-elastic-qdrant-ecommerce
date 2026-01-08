@@ -4,10 +4,10 @@ from platform import python_version
 
 from fastapi import APIRouter, __version__ as fastapi_version
 from elasticsearch import __version__ as es_sdk_version
-qdrant_sdk_version = importlib.metadata.version("qdrant-client")
-
 from services.elasticsearch import es_service
 from services.qdrant import qdrant_service
+
+qdrant_sdk_version = importlib.metadata.version("qdrant-client")
 
 router = APIRouter(tags=["health"])
 

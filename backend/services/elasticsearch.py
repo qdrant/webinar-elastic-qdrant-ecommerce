@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 import logging
 
-from elasticsearch import Elasticsearch, NotFoundError, ConnectionError as ESConnectionError, RequestError
+from elasticsearch import Elasticsearch, ConnectionError as ESConnectionError, RequestError
 
 from config.settings import settings
 

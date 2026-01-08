@@ -1,3 +1,4 @@
+#TODO: look at the tpuf RRF implementation for optimizations
 def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 10) -> list[str]:
     """
     Performs the Reciprocal Rank Fusion (RRF) algorithm on the given rankings.

@@ -65,7 +65,6 @@ export default function Home() {
                 className="w-full pl-12 pr-4 py-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-
             <div className="flex flex-wrap gap-4">
               <div className="flex items-center gap-2">
                 <label htmlFor="topK" className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -89,8 +88,11 @@ export default function Home() {
                   onChange={(e) => setSearchType(e.target.value as SearchType)}
                   className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="elasticsearch">Elasticsearch</option>
+                  <option value="elasticsearch">Elasticsearch (vector only)</option>
+                  <option value="elasticsearch">Elasticsearch (BM25 only)</option>
+                  <option value="qdrant">Qdrant (vector only)</option>
                   <option value="joint">Joint (ES + Qdrant)</option>
+                  {/* <option value="qdrant">Meileisearch</option> */}
                 </select>
               </div>
 
