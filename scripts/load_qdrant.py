@@ -10,6 +10,7 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "your_api_key_here")
 BATCH_SIZE = 500
 
 df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products/hm_ecommerce_products_enriched.parquet')
+# df = df.sample(n=1_000, seed=42)
 
 client = QdrantClient(url=f"http://{QDRANT_HOST}:6333", api_key=QDRANT_API_KEY)
 
@@ -23,7 +24,6 @@ if not client.collection_exists("products"):
                 distance=models.Distance.COSINE
             )
         },  # size and distance are model dependent
-        sparse_vectors_config={"sparse": models.SparseVectorParams()},
     )
 
 dense_embeddings = df['dense_embedding'].to_list()
@@ -40,10 +40,10 @@ def generate_points_in_batches(
                 id=idx,
                 vector={
                     "dense": dense_embeddings[idx],
-                    "sparse": models.SparseVector(
-                        indices=sparse_indices[idx],
-                        values=sparse_values[idx]
-                    )
+                    # "sparse": models.SparseVector(
+                    #     indices=sparse_indices[idx],
+                    #     values=sparse_values[idx]
+                    # )
                 },
                 payload={
                     "product_code": row.get("product_code"),
