@@ -42,7 +42,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-zinc-50 to-zinc-100 dark:from-zinc-950 dark:to-black">
+    <div className="min-h-screen from-zinc-50 to-zinc-100 dark:from-zinc-950 dark:to-black">
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
@@ -91,7 +91,7 @@ export default function Home() {
                   <option value="elasticsearch">Elasticsearch</option>
                   {/* <option value="elasticsearch">Elasticsearch (vector only)</option> */}
                   {/* <option value="elasticsearch">Elasticsearch (BM25 only)</option> */}
-                  <option value="qdrant">Qdrant (vector only)</option>
+                  {/* <option value="qdrant">Qdrant (vector only)</option> */}
                   <option value="joint">Joint (ES + Qdrant)</option>
                   {/* <option value="qdrant">Meileisearch</option> */}
                 </select>
@@ -129,7 +129,7 @@ export default function Home() {
             </div>
 
             <div className="grid gap-4">
-              {data.results.map((result) => (
+              {data.results.toReversed().map((result) => (
                 <div
                   key={result.id}
                   className="p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:shadow-lg transition-shadow"
@@ -147,7 +147,6 @@ export default function Home() {
                         />
                       </div>
                     )}
-
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start mb-3">
                         <h3 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
