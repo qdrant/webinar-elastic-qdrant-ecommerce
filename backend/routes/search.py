@@ -22,7 +22,7 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
     - **search_type**: Type of search to perform ('elasticsearch' for hybrid ES search or 'joint' for ES+Qdrant)
     """
     try:
-        dense_embedding, _ = embedding_service.get_embeddings(request.query)
+        dense_embedding = embedding_service.get_dense_embedding(request.query)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to generate embeddings: {str(e)}")
 

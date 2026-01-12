@@ -13,30 +13,25 @@ ES_HOST = os.getenv("ES_HOST", "http://localhost:9200")
 INDEX_SCHEMA_ES = {
     "mappings": {
         "properties": {
-            "product_code": {"type": "keyword", "index": False},
-            "prod_name": {"type": "text", "index": False},
-            "product_group_name": {"type": "keyword", "index": False},
-            "colour_group_name": {"type": "keyword", "index": False},
-            "department_name": {"type": "keyword", "index": False},
-            "section_name": {"type": "keyword", "index": False},
-            "garment_group_name": {"type": "keyword", "index": False},
-            "image_url": {"type": "keyword", "index": False},
+            "product_code": {"type": "keyword"},  # remove index: False
+            "prod_name": {"type": "text"},        # text for full-text search
+            "product_group_name": {"type": "keyword"},
+            "colour_group_name": {"type": "keyword"},
+            "department_name": {"type": "keyword"},
+            "section_name": {"type": "keyword"},
+            "garment_group_name": {"type": "keyword"},
+            "image_url": {"type": "keyword", "index": False},  # this one can stay unindexed
             "detail_desc": {"type": "text"},
-            # dense embedding storage
             "dense": {
                 "type": "dense_vector",
                 "dims": 384,
                 "index": True,
-                "index_options": {
-                    # dont use quantization!!! ... keep consistent with Qdrant example
-                    # ES by default uses int8 quantization
-                    "type": "hnsw"
-                },
+                "index_options": {"type": "hnsw"},
                 "similarity": "cosine"
             }
         }
     }
-}   
+}
 
 esclient = Elasticsearch(ES_HOST, api_key=ES_API_KEY)
 esclient.indices.create(index="products", body=INDEX_SCHEMA_ES, ignore=400)

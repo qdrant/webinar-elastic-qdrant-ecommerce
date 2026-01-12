@@ -84,8 +84,8 @@ class ElasticsearchService(BaseSearchService):
                         "fields": [
                             "detail_desc",
                         ],
-                        "type": "best_fields",
-                        "boost": settings.keyword_boost
+                        # "type": "best_fields",
+                        # "boost": settings.keyword_boost
                     }
                 }
             # dense vector only
@@ -105,7 +105,7 @@ class ElasticsearchService(BaseSearchService):
                         "fields": [
                             "detail_desc",
                         ],
-                        "type": "best_fields"
+                        # "type": "best_fields"
                     }
                 }
 
