@@ -57,6 +57,7 @@ class ElasticsearchService(BaseSearchService):
                 "colour_group_name",
                 "department_name",
                 "section_name",
+                "index_name",
                 "garment_group_name",
                 "detail_desc",
                 "image_url"
@@ -82,10 +83,13 @@ class ElasticsearchService(BaseSearchService):
                     "multi_match": {
                         "query": query_text,
                         "fields": [
+                            "prod_name",
                             "detail_desc",
-                        ],
-                        # "type": "best_fields",
-                        # "boost": settings.keyword_boost
+                            "colour_group_name",
+                            "department_name",
+                            "section_name",
+                            "index_name"
+                        ]
                     }
                 }
             # dense vector only
@@ -103,9 +107,13 @@ class ElasticsearchService(BaseSearchService):
                     "multi_match": {
                         "query": query_text,
                         "fields": [
+                            "prod_name",
                             "detail_desc",
-                        ],
-                        # "type": "best_fields"
+                            "colour_group_name",
+                            "department_name",
+                            "section_name",
+                            "index_name"
+                        ]
                     }
                 }
 

@@ -13,14 +13,15 @@ ES_HOST = os.getenv("ES_HOST", "http://localhost:9200")
 INDEX_SCHEMA_ES = {
     "mappings": {
         "properties": {
-            "product_code": {"type": "keyword"},  # remove index: False
-            "prod_name": {"type": "text"},        # text for full-text search
+            "product_code": {"type": "keyword"},
+            "prod_name": {"type": "text"},
             "product_group_name": {"type": "keyword"},
-            "colour_group_name": {"type": "keyword"},
-            "department_name": {"type": "keyword"},
-            "section_name": {"type": "keyword"},
+            "colour_group_name": {"type": "text"},  # text for case-insensitive matching
+            "department_name": {"type": "text"},    # text for full-text search
+            "section_name": {"type": "text"},       # text for full-text search
+            "index_name": {"type": "text"},         # gender/category: "Menswear", "Ladieswear", etc.
             "garment_group_name": {"type": "keyword"},
-            "image_url": {"type": "keyword", "index": False},  # this one can stay unindexed
+            "image_url": {"type": "keyword", "index": False},
             "detail_desc": {"type": "text"},
             "dense": {
                 "type": "dense_vector",
@@ -47,6 +48,7 @@ def doc_generator():
             "colour_group_name": row.get("colour_group_name"),
             "department_name": row.get("department_name"),
             "section_name": row.get("section_name"),
+            "index_name": row.get("index_name"),
             "garment_group_name": row.get("garment_group_name"),
             "detail_desc": row.get("detail_desc"),
             "dense": row.get("dense_embedding"),

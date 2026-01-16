@@ -1,7 +1,6 @@
 #!/bin/bash
 
 # https://github.com/qdrant/migration
-
 docker run --net=host --rm -it registry.cloud.qdrant.io/library/qdrant-migration elasticsearch \
     --elasticsearch.url $ES_HOST \
     --elasticsearch.insecure-skip-verify \
