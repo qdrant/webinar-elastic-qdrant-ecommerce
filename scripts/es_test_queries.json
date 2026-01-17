@@ -1,0 +1,90 @@
+POST /products/_search
+{
+  "size": 10,
+  "query": {
+    "bool": {
+      "should": [
+        {
+          "multi_match": {
+            "query": "mens white t-shirts",
+            "fields": [
+              "prod_name^2",
+              "detail_desc",
+              "colour_group_name^2",
+              "department_name",
+              "section_name",
+              "index_name^3"
+            ],
+            "type": "cross_fields",
+            "operator": "or"
+          }
+        },
+        {
+          "multi_match": {
+            "query": "mens white t-shirts",
+            "fields": ["prod_name", "detail_desc"],
+            "type": "phrase",
+            "boost": 2
+          }
+        }
+      ]
+    }
+  },
+  "knn": {
+    "field": "dense",
+    "query_vector": [PASTE_YOUR_384_DIM_VECTOR_HERE],
+    "k": 10,
+    "num_candidates": 100
+  }
+}
+
+// ===========================================
+// VECTOR-ONLY SEARCH (semantic)
+// ===========================================
+POST /products/_search
+{
+  "size": 10,
+  "knn": {
+    "field": "dense",
+    "query_vector": [PASTE_YOUR_384_DIM_VECTOR_HERE],
+    "k": 10,
+    "num_candidates": 100
+  }
+}
+
+// ===========================================
+// IMPROVED KEYWORD-ONLY SEARCH (BM25)
+// ===========================================
+POST /products/_search
+{
+  "size": 10,
+  "query": {
+    "bool": {
+      "should": [
+        {
+          "multi_match": {
+            "query": "mens white t-shirts",
+            "fields": [
+              "prod_name^2",
+              "detail_desc",
+              "colour_group_name^2",
+              "department_name",
+              "section_name",
+              "index_name^3"
+            ],
+            "type": "cross_fields",
+            "operator": "or"
+          }
+        },
+        {
+          "multi_match": {
+            "query": "mens white t-shirts",
+            "fields": ["prod_name", "detail_desc"],
+            "type": "phrase",
+            "boost": 2
+          }
+        }
+      ]
+    }
+  }
+}

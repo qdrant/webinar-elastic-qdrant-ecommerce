@@ -70,6 +70,43 @@ class ElasticsearchService(BaseSearchService):
                 "source": source_fields
             }
 
+            # boosted fields for keyword search
+            # - index_name (Menswear/Ladieswear) high boost for gender filtering
+            # - colour_group_name boosted for color queries
+            # - prod_name boosted for product type matching
+            keyword_query = {
+                "bool": {
+                    "should": [
+                        {
+                            "multi_match": {
+                                "query": query_text,
+                                "fields": [
+                                    "prod_name^2",
+                                    "detail_desc",
+                                    "colour_group_name^2",
+                                    "department_name",
+                                    "section_name",
+                                    "index_name^3"
+                                ],
+                                "type": "cross_fields",
+                                "operator": "or"
+                            }
+                        },
+                        {
+                            "multi_match": {
+                                "query": query_text,
+                                "fields": [
+                                    "prod_name",
+                                    "detail_desc"
+                                ],
+                                "type": "phrase",
+                                "boost": 2
+                            }
+                        }
+                    ]
+                }
+            }
+
             # handle hybrid search (both dense vector and keyword search)
             if dense_vector is not None and query_text is not None:
                 search_params["knn"] = {
@@ -79,19 +116,7 @@ class ElasticsearchService(BaseSearchService):
                     "num_candidates": settings.knn_candidates,
                     "boost": settings.dense_boost
                 }
-                search_params["query"] = {
-                    "multi_match": {
-                        "query": query_text,
-                        "fields": [
-                            "prod_name",
-                            "detail_desc",
-                            "colour_group_name",
-                            "department_name",
-                            "section_name",
-                            "index_name"
-                        ]
-                    }
-                }
+                search_params["query"] = keyword_query
             # dense vector only
             elif dense_vector is not None:
                 search_params["knn"] = {
@@ -103,19 +128,7 @@ class ElasticsearchService(BaseSearchService):
                 }
             # keyword search only
             else:
-                search_params["query"] = {
-                    "multi_match": {
-                        "query": query_text,
-                        "fields": [
-                            "prod_name",
-                            "detail_desc",
-                            "colour_group_name",
-                            "department_name",
-                            "section_name",
-                            "index_name"
-                        ]
-                    }
-                }
+                search_params["query"] = keyword_query
 
             response = self.client.search(**search_params)
             return response.body if hasattr(response, 'body') else response

@@ -58,47 +58,43 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
 
     elif search_type == "joint":
         try:
+            # fetch more candidates for better fusion results
+            candidate_pool_size = request.top_k * 2
+
             es_results = es_service.search(
                 query_text=request.query,
-                top_k=request.top_k
+                top_k=candidate_pool_size
             )
             qdrant_results = qdrant_service.search(
                 dense_vector=dense_embedding,
-                top_k=request.top_k
+                top_k=candidate_pool_size
             )
 
-            # extract article IDs for RRF
-            es_article_ids = [result['_source']['product_code'] for result in es_results['hits']['hits']]
-            qdrant_article_ids = [result['_source']['product_code'] for result in qdrant_results['hits']['hits']]
-            article_id_order = reciprocal_rank_fusion([es_article_ids, qdrant_article_ids])
+            # extract article IDs (unique per variant) for RRF fusion
+            es_article_ids = [result['_id'] for result in es_results['hits']['hits']]
+            qdrant_article_ids = [result['_id'] for result in qdrant_results['hits']['hits']]
 
-            # create a dict to deduplicate results and map product_code to result
-            # if a product appears in both sources, prefer the ES result
-            results_by_product_code = {}
+            # RRF returns list of (article_id, rrf_score) tuples
+            rrf_results = reciprocal_rank_fusion([es_article_ids, qdrant_article_ids])
+
+            # build lookup from article_id to result data
+            # if an article appears in both sources, prefer ES result (has keyword match context)
+            results_by_article_id = {}
             for result in qdrant_results['hits']['hits']:
-                product_code = result['_source']['product_code']
-                if product_code:
-                    results_by_product_code[product_code] = result
-
+                results_by_article_id[result['_id']] = result
             for result in es_results['hits']['hits']:
-                product_code = result['_source']['product_code']
-                if product_code:
-                    results_by_product_code[product_code] = result
+                results_by_article_id[result['_id']] = result
 
-            rank_map = {product_code: idx for idx, product_code in enumerate(article_id_order)}
-
-            # sort deduplicated results by RRF rank
-            results_ordered = sorted(
-                results_by_product_code.values(),
-                key=lambda x: rank_map.get(x['_source']['product_code'], len(article_id_order))
-            )
-
-            # limit to top_k results
-            results_ordered = results_ordered[:request.top_k]
+            # build final results using RRF ordering and scores
+            results_ordered = []
+            for article_id, rrf_score in rrf_results[:request.top_k]:
+                if article_id in results_by_article_id:
+                    result = results_by_article_id[article_id]
+                    results_ordered.append((result, rrf_score))
 
             results_mapped = [SearchResult(
                 id=result['_id'],
-                score=result['_score'],
+                score=rrf_score,  # use RRF score for transparency
                 product_code=result['_source'].get('product_code'),
                 prod_name=result['_source'].get('prod_name'),
                 product_group_name=result['_source'].get('product_group_name'),
@@ -108,7 +104,7 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
                 garment_group_name=result['_source'].get('garment_group_name'),
                 detail_desc=result['_source'].get('detail_desc'),
                 image_url=result['_source'].get('image_url')
-            ) for result in results_ordered]
+            ) for result, rrf_score in results_ordered]
 
             return SearchResponse(results=results_mapped, total=len(results_mapped))
         except ValueError as e:

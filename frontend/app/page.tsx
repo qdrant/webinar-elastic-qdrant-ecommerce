@@ -129,7 +129,7 @@ export default function Home() {
             </div>
 
             <div className="grid gap-4">
-              {data.results.toReversed().map((result) => (
+              {data.results.map((result) => (
                 <div
                   key={result.id}
                   className="p-6 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:shadow-lg transition-shadow"
