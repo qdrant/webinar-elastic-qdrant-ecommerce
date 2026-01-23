@@ -10,9 +10,29 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "your_api_key_here")
 BATCH_SIZE = 500
 
 df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products/hm_ecommerce_products_enriched.parquet')
+IGNORE_THESE_DEPARTMENTS = [
+    'Expressive Lingerie',
+    'Shopbasket Lingerie',
+    'Casual Lingerie',
+    'Functional Lingerie',
+    'Clean Lingerie',
+    'Mama Lingerie',
+    'Kids Girl UW/NW',
+    'Kids Boy UW/NW',
+    'Young Girl UW/NW',
+    'Young Boy UW/NW',
+    'Underwear Woven',
+    'Underwear Jersey',
+    'Underwear Jersey Fancy inactive from s1',
+    'UW',
+    'Nightwear',  # might want to exclude this too
+    'Baby Nightwear',
+    'Loungewear',  # optional - could keep this if you want
+]
+df = df.filter(~pl.col('department_name').is_in(IGNORE_THESE_DEPARTMENTS))
 # df = df.sample(n=1_000, seed=42)
 
-client = QdrantClient(url=f"http://{QDRANT_HOST}:6333", api_key=QDRANT_API_KEY)
+client = QdrantClient(url=f"http://{QDRANT_HOST}", api_key=QDRANT_API_KEY)
 
 # create collection if not exists
 if not client.collection_exists("products"):
