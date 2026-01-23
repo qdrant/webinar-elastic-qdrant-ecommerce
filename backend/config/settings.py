@@ -6,7 +6,9 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     # Elasticsearch configuration
     es_host: str = os.getenv("ES_HOST", "http://localhost:9200")
-    es_api_key: str = os.getenv("ES_API_KEY", "your_api_key_here")
+    es_api_key: str | None = os.getenv("ES_API_KEY", None)
+    es_username: str = os.getenv("ES_USERNAME", "elastic")
+    es_password: str | None = os.getenv("ES_PASSWORD", None)
     es_index: str = "products"
     es_timeout: int = 30
     es_max_retries: int = 3

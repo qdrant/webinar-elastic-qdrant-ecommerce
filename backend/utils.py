@@ -1,12 +1,16 @@
+from ranx import Run, fuse
+
+
 def reciprocal_rank_fusion(
-    rankings: list[list[str]],
+    scored_results: list[dict[str, float]],
     k: int = 60
 ) -> list[tuple[str, float]]:
     """
-    Performs the Reciprocal Rank Fusion (RRF) algorithm on the given rankings.
+    Performs Reciprocal Rank Fusion (RRF) using the ranx library.
 
     Args:
-        rankings (list[list[str]]): A list of rankings, where each ranking is a list of document IDs.
+        scored_results: A list of dictionaries, where each dict maps doc_id -> score
+            from a different retrieval source (e.g., Elasticsearch, Qdrant).
         k (int, optional): The RRF parameter that controls the influence of lower-ranked documents.
             Higher values (e.g., 60) give more balanced weighting across ranks.
             Lower values (e.g., 10) favor top-ranked results more heavily.
@@ -15,9 +19,12 @@ def reciprocal_rank_fusion(
     Returns:
         list[tuple[str, float]]: The fused ranking as (doc_id, rrf_score) tuples, sorted by score descending.
     """
-    all_doc_ids = set(doc_id for ranking in rankings for doc_id in ranking)
-    scores = {doc_id: 0.0 for doc_id in all_doc_ids}
-    for ranking in rankings:
-        for rank, doc_id in enumerate(ranking):
-            scores[doc_id] += 1 / (k + rank + 1)
-    return sorted(scores.items(), key=lambda item: item[1], reverse=True)
+    # ranx expects {query_id: {doc_id: score}}; use placeholder query ID for single query
+    query_id = "q1"
+    runs = [Run({query_id: scores}) for scores in scored_results]
+
+    fused_run = fuse(runs=runs, method="rrf", params={"k": k})
+
+    # extract results from fused run
+    fused_scores = fused_run.run[query_id]
+    return sorted(fused_scores.items(), key=lambda item: item[1], reverse=True)

@@ -70,12 +70,12 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
                 top_k=candidate_pool_size
             )
 
-            # extract article IDs (unique per variant) for RRF fusion
-            es_article_ids = [result['_id'] for result in es_results['hits']['hits']]
-            qdrant_article_ids = [result['_id'] for result in qdrant_results['hits']['hits']]
+            # extract scored results for RRF fusion (ranx needs {doc_id: score} dicts)
+            es_scored = {result['_id']: result['_score'] for result in es_results['hits']['hits']}
+            qdrant_scored = {result['_id']: result['_score'] for result in qdrant_results['hits']['hits']}
 
             # RRF returns list of (article_id, rrf_score) tuples
-            rrf_results = reciprocal_rank_fusion([es_article_ids, qdrant_article_ids])
+            rrf_results = reciprocal_rank_fusion([es_scored, qdrant_scored])
 
             # build lookup from article_id to result data
             # if an article appears in both sources, prefer ES result (has keyword match context)

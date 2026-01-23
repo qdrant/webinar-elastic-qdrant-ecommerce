@@ -28,7 +28,8 @@ IGNORE_THESE_DEPARTMENTS = [
 df = df.filter(~pl.col('department_name').is_in(IGNORE_THESE_DEPARTMENTS))
 
 BATCH_SIZE = 500
-ES_API_KEY = os.getenv("ES_API_KEY", "your_api_key_here")
+ES_USERNAME = os.getenv("ES_USERNAME", "elastic")
+ES_PASSWORD = os.getenv("ES_PASSWORD", "changeme")
 ES_HOST = os.getenv("ES_HOST", "http://localhost:9200")
 INDEX_SCHEMA_ES = {
     "mappings": {
@@ -54,7 +55,10 @@ INDEX_SCHEMA_ES = {
     }
 }
 
-esclient = Elasticsearch(ES_HOST, api_key=ES_API_KEY)
+esclient = Elasticsearch(
+    ES_HOST,
+    basic_auth=(ES_USERNAME, ES_PASSWORD),
+)
 esclient.indices.create(index="products", body=INDEX_SCHEMA_ES, ignore=400)
 
 def doc_generator():

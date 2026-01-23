@@ -16,9 +16,16 @@ class ElasticsearchService(BaseSearchService):
     """
 
     def __init__(self):
+        # prefer API key auth, fall back to basic auth
+        auth_kwargs = {}
+        if settings.es_api_key:
+            auth_kwargs["api_key"] = settings.es_api_key
+        elif settings.es_password:
+            auth_kwargs["basic_auth"] = (settings.es_username, settings.es_password)
+
         self.client = Elasticsearch(
             settings.es_host,
-            api_key=settings.es_api_key,
+            **auth_kwargs,
             request_timeout=settings.es_timeout,
             max_retries=settings.es_max_retries,
             retry_on_timeout=True
