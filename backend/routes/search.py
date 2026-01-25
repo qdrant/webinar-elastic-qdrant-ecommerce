@@ -31,7 +31,7 @@ async def search(request: SearchRequest, search_type: SEARCH_TYPES = "elasticsea
             results = es_service.search(
                 query_text=request.query,
                 dense_vector=dense_embedding,
-                top_k=request.top_k
+                top_k=request.top_k*2  # fetch more to allow for hybrid reranking
             )
             results = results['hits']['hits']
             results_mapped = [SearchResult(

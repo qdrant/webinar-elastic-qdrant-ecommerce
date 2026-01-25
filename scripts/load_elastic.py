@@ -5,27 +5,7 @@ import polars as pl
 from elasticsearch.helpers import bulk
 from elasticsearch import Elasticsearch
     
-df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products/hm_ecommerce_products_enriched.parquet')
-IGNORE_THESE_DEPARTMENTS = [
-    'Expressive Lingerie',
-    'Shopbasket Lingerie',
-    'Casual Lingerie',
-    'Functional Lingerie',
-    'Clean Lingerie',
-    'Mama Lingerie',
-    'Kids Girl UW/NW',
-    'Kids Boy UW/NW',
-    'Young Girl UW/NW',
-    'Young Boy UW/NW',
-    'Underwear Woven',
-    'Underwear Jersey',
-    'Underwear Jersey Fancy inactive from s1',
-    'UW',
-    'Nightwear',  # might want to exclude this too
-    'Baby Nightwear',
-    'Loungewear',  # optional - could keep this if you want
-]
-df = df.filter(~pl.col('department_name').is_in(IGNORE_THESE_DEPARTMENTS))
+df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products_filtered/hm_filtered.parquet')
 
 BATCH_SIZE = 500
 ES_USERNAME = os.getenv("ES_USERNAME", "elastic")
