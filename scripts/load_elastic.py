@@ -1,16 +1,21 @@
 import os
 
 import polars as pl
+from tqdm import tqdm
 
-from elasticsearch.helpers import bulk
+from elasticsearch.helpers import streaming_bulk
 from elasticsearch import Elasticsearch
-    
-df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products_filtered/hm_filtered.parquet')
 
+# Configuration
 BATCH_SIZE = 500
 ES_USERNAME = os.getenv("ES_USERNAME", "elastic")
 ES_PASSWORD = os.getenv("ES_PASSWORD", "changeme")
 ES_HOST = os.getenv("ES_HOST", "http://localhost:9200")
+
+# Load dataset
+print("Loading dataset from HuggingFace...")
+df = pl.read_parquet('hf://datasets/nleroy917/hm_ecommerce_products_filtered/hm_filtered.parquet')
+print(f"Loaded {len(df)} products")
 INDEX_SCHEMA_ES = {
     "mappings": {
         "properties": {
@@ -39,7 +44,14 @@ esclient = Elasticsearch(
     ES_HOST,
     basic_auth=(ES_USERNAME, ES_PASSWORD),
 )
-esclient.indices.create(index="products", body=INDEX_SCHEMA_ES, ignore=400)
+
+# Delete existing index if it exists
+if esclient.indices.exists(index="products"):
+    print("Deleting existing index 'products'...")
+    esclient.indices.delete(index="products")
+
+print("Creating index 'products'...")
+esclient.indices.create(index="products", body=INDEX_SCHEMA_ES)
 
 def doc_generator():
     for row in df.iter_rows(named=True):
@@ -59,10 +71,19 @@ def doc_generator():
             "image_url": row.get("image_url"),
         }
 
-success, failed = bulk(
-    esclient,
-    doc_generator(),
-    chunk_size=BATCH_SIZE,
-    raise_on_error=True,
-)
-print(f"Successfully indexed {success} documents, {failed} failed")
+# Index documents with progress bar
+print(f"Uploading {len(df)} products to Elasticsearch...")
+success = 0
+failed = 0
+
+for ok, result in tqdm(
+    streaming_bulk(esclient, doc_generator(), chunk_size=BATCH_SIZE, raise_on_error=False),
+    total=len(df),
+    desc="Processing",
+):
+    if ok:
+        success += 1
+    else:
+        failed += 1
+
+print(f"\nSuccessfully indexed {success} documents, {failed} failed")

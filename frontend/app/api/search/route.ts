@@ -10,9 +10,9 @@ export async function POST(request: NextRequest) {
     const searchType: SearchType = (searchParams.get("search_type") as SearchType) || "elasticsearch";
 
     // Validate search type
-    if (!["elasticsearch", "joint"].includes(searchType)) {
+    if (!["elasticsearch", "joint", "qdrant"].includes(searchType)) {
       return NextResponse.json(
-        { error: "Invalid search type. Must be 'elasticsearch' or 'joint'" },
+        { error: "Invalid search type. Must be 'elasticsearch', 'joint', or 'qdrant'" },
         { status: 400 }
       );
     }

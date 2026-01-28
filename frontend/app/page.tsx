@@ -91,8 +91,8 @@ export default function Home() {
                   <option value="elasticsearch">Elasticsearch</option>
                   {/* <option value="elasticsearch">Elasticsearch (vector only)</option> */}
                   {/* <option value="elasticsearch">Elasticsearch (BM25 only)</option> */}
-                  {/* <option value="qdrant">Qdrant (vector only)</option> */}
                   <option value="joint">Joint (ES + Qdrant)</option>
+                  <option value="qdrant">Qdrant (vector only)</option>
                   {/* <option value="qdrant">Meileisearch</option> */}
                 </select>
               </div>
