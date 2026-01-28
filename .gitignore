@@ -74,3 +74,4 @@ coverage/
 
 elastic-start-local
 qdrant_storage
+.fastembed_cache/
