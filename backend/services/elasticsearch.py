@@ -150,6 +150,87 @@ class ElasticsearchService(BaseSearchService):
             logger.error(f"Unexpected error during Elasticsearch search: {e}")
             raise
 
+    def hybrid_search(
+        self,
+        query_text: str,
+        dense_vector: List[float],
+        top_k: int = 10
+    ) -> Dict[str, Any]:
+        """
+        Perform hybrid search combining dense vectors and keyword search.
+
+        Both query_text and dense_vector are required.
+        """
+        try:
+            source_fields = [
+                "product_code",
+                "prod_name",
+                "product_group_name",
+                "colour_group_name",
+                "department_name",
+                "section_name",
+                "index_name",
+                "garment_group_name",
+                "detail_desc",
+                "image_url"
+            ]
+
+            response = self.client.search(
+                index=settings.es_index,
+                size=top_k,
+                source=source_fields,
+                knn={
+                    "field": "dense",
+                    "query_vector": dense_vector,
+                    "k": settings.knn_candidates,
+                    "num_candidates": settings.knn_candidates,
+                    "boost": settings.dense_boost
+                },
+                query={
+                    "bool": {
+                        "should": [
+                            {
+                                "multi_match": {
+                                    "query": query_text,
+                                    "fields": [
+                                        "prod_name^2",
+                                        "detail_desc",
+                                        "colour_group_name^2",
+                                        "department_name",
+                                        "section_name",
+                                        "index_name^3"
+                                    ],
+                                    "type": "cross_fields",
+                                    "operator": "or"
+                                }
+                            },
+                            {
+                                "multi_match": {
+                                    "query": query_text,
+                                    "fields": [
+                                        "prod_name",
+                                        "detail_desc"
+                                    ],
+                                    "type": "phrase",
+                                    "boost": 2
+                                }
+                            }
+                        ]
+                    }
+                }
+            )
+            return response.body if hasattr(response, 'body') else response
+
+        except RequestError as e:
+            logger.error(f"Elasticsearch query error: {e.info}")
+            raise ValueError(f"Invalid search query: {e.info.get('error', {}).get('reason', str(e))}")
+        except ESConnectionError as e:
+            logger.error(f"Cannot connect to Elasticsearch: {e}")
+            raise ConnectionError(f"Failed to connect to Elasticsearch at {settings.es_host}")
+        except Exception as e:
+            logger.error(f"Unexpected error during Elasticsearch hybrid search: {e}")
+            raise
+
     def health_check(self) -> bool:
         """
         Check if Elasticsearch is reachable.

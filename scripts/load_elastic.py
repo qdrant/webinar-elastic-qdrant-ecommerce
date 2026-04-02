@@ -22,10 +22,10 @@ INDEX_SCHEMA_ES = {
             "product_code": {"type": "keyword"},
             "prod_name": {"type": "text"},
             "product_group_name": {"type": "keyword"},
-            "colour_group_name": {"type": "text"},  # text for case-insensitive matching
-            "department_name": {"type": "text"},    # text for full-text search
-            "section_name": {"type": "text"},       # text for full-text search
-            "index_name": {"type": "text"},         # gender/category: "Menswear", "Ladieswear", etc.
+            "colour_group_name": {"type": "text"},          # text for case-insensitive matching
+            "department_name": {"type": "text"},            # text for full-text search
+            "section_name": {"type": "text"},               # text for full-text search
+            "index_name": {"type": "text"},                 # gender/category: "Menswear", "Ladieswear", etc.
             "garment_group_name": {"type": "keyword"},
             "image_url": {"type": "keyword", "index": False},
             "detail_desc": {"type": "text"},
